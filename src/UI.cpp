@@ -384,4 +384,5 @@ void DrawSettingsScreen(const Theme& theme, const std::string& themeName,
     DrawCenteredTextEx(TextFormat("Theme: < %s >", themeName.c_str()), screenW/2, startY, 26, theme.textPrimary);
     DrawCenteredTextEx(TextFormat("Obstacles: %s", obstaclesEnabled ? "ON" : "OFF"), screenW/2, startY + spacing, 26, theme.textPrimary);
     DrawCenteredTextEx(TextFormat("Music: %s", musicEnabled ? "ON" : "OFF"), screenW/2, startY + spacing * 2, 26, theme.textPrimary);
+    DrawCenteredTextEx("Back", screenW/2, startY + spacing * 3, 26, theme.textPrimary);
 }

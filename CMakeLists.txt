@@ -137,23 +137,30 @@ elseif(UNIX)
 endif()
 
 # =============================================================================
+# MINGW STATIC LINKING (Fixes missing DLL errors on other PCs)
+# =============================================================================
+if(MINGW)
+    # Static link the C++ runtime — this bakes libstdc++, libgcc, and others INTO
+    # our .exe, so the user doesn't need MinGW installed to run the game!
+    target_link_options(${PROJECT_NAME} PRIVATE
+        -static
+        -static-libgcc
+        -static-libstdc++
+    )
+endif()
+
+# =============================================================================
 # RELEASE BUILD OPTIMIZATIONS
 # =============================================================================
 # When building for release (to share with others), we want:
 #   - Fast code (compiler optimizations)
 #   - Small exe (strip debug symbols)
-#   - No missing DLLs (static linking of C++ runtime)
 if(CMAKE_BUILD_TYPE STREQUAL "Release")
     # -O2 = Optimize for speed (good balance of speed vs compile time)
-    # -s  = Strip debug symbols (makes .exe smaller)
     target_compile_options(${PROJECT_NAME} PRIVATE -O2)
 
     if(MINGW)
-        # Static link the C++ runtime — this bakes libstdc++ and libgcc INTO
-        # our .exe, so the user doesn't need MinGW installed to run the game!
         target_link_options(${PROJECT_NAME} PRIVATE
-            -static-libgcc
-            -static-libstdc++
             -s                    # Strip symbols from the final .exe
         )
     endif()

@@ -322,11 +322,11 @@ void Game::DrawDifficultySelect() {
 void Game::UpdateSettings() {
     if (IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_W)) {
         settingsSelection--;
-        if (settingsSelection < 0) settingsSelection = 2;
+        if (settingsSelection < 0) settingsSelection = 3;
     }
     if (IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_S)) {
         settingsSelection++;
-        if (settingsSelection > 2) settingsSelection = 0;
+        if (settingsSelection > 3) settingsSelection = 0;
     }
 
     bool actionTriggered = IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_LEFT) || IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_SPACE);
@@ -338,7 +338,7 @@ void Game::UpdateSettings() {
     int bgW = 500;
     int bgX = (screenW - bgW) / 2;
     
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < 4; i++) {
         Rectangle btnRec = { (float)bgX, (float)(startY + i * spacing - 25), (float)bgW, 50.0f };
         if (CheckCollisionPointRec(mousePos, btnRec)) {
             settingsSelection = i;
@@ -348,11 +348,18 @@ void Game::UpdateSettings() {
         }
     }
 
+    // Corner back button logic
+    Rectangle cornerBackRec = { 20.0f, 20.0f, 100.0f, 40.0f };
+    if (CheckCollisionPointRec(mousePos, cornerBackRec) && IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+        ChangeState(GameState::MENU);
+    }
+
     if (actionTriggered) {
         switch (settingsSelection) {
             case 0: themeManager.NextTheme();   break;
             case 1: obstacles.SetEnabled(!obstacles.IsEnabled()); break;
             case 2: audioManager.ToggleMusic(); break;
+            case 3: ChangeState(GameState::MENU); break;
         }
     }
 
@@ -386,6 +393,11 @@ void Game::DrawSettings() {
     Color borderCol = {theme.accent.r, theme.accent.g, theme.accent.b, (unsigned char)(100 + 155 * pulse)};
     DrawRectangleRoundedLines({(float)bgX, (float)(startY + settingsSelection * spacing - 25),
                                (float)bgW, 50.0f}, 0.2f, 6, 2.0f, borderCol);
+                               
+    // Draw corner back button
+    Rectangle cornerBackRec = { 20.0f, 20.0f, 100.0f, 40.0f };
+    bool cornerHover = CheckCollisionPointRec(GetMousePosition(), cornerBackRec);
+    DrawModernButton("Back", 20.0f, 20.0f, 100.0f, 40.0f, cornerHover, (float)GetTime(), theme);
 }
 
 // =============================================================================
